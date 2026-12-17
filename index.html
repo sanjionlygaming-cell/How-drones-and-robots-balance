@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Robots &amp; Drones Don't Faceplant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="logo">wobble.club</a>
+      <nav class="nav-links">
+        <a href="#sensors">The Inner Ear</a>
+        <a href="#pid">The Math (Sorry)</a>
+        <a href="#drones">Drones</a>
+        <a href="#robots">Two-Legged Robots</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <p class="eyebrow">A normal person's guide to physics</p>
+      <h1>How Drones &amp; Robots Don't Immediatly Faceplant</h1>
+      <p class="byline">by Venkata Rishith Komaravolu</p>
+      <p class="subtitle">
+        You've probably seen a Boston Dynamics robot do a backflip, or a cheap toy drone hover in your living room without chopping up your houseplants. Here's how they actually pull that off, minus the textbook jargon.
+      </p>
+      <div class="hero-meta">
+        <span>~6 min read</span>
+        <span>•</span>
+        <span>Includes interactive toys</span>
+        <span>•</span>
+        <span>Zero calculus required</span>
+      </div>
+    </section>
+
+    <section class="container prose">
+      <p>
+        Standing upright seems easy until you think about it for five seconds. If you're a human, you've been practicing since you were about one year old, and you <em>still</em> occasionally trip over absolutely nothing on a flat sidewalk and then look around to see if anyone saw.
+      </p>
+      <p>
+        Robots and drones don't have muscles, inner ears, or the sheer embarrassment of falling in public to keep them upright. By default, a drone in the air wants to flip upside down and chop up your neighbor's petunias. A two-legged robot wants to fold like a cheap lawn chair.
+      </p>
+      <p>
+        Keeping them upright is basically a high-speed magic trick made of three things: <strong>figuring out which way is down</strong>, <strong>doing quick math</strong>, and <strong>reacting before gravity wins</strong>.
+      </p>
+    </section>
+
+    <section id="sensors" class="container section-block">
+      <h2>1. The Robot's Inner Ear (The IMU)</h2>
+      <p>
+        Close your eyes and tilt your head. You still know you're tilted because you have fluid sloshing around in your inner ear.
+      </p>
+      <p>
+        Robots don't have earwax, so they use a tiny chip called an <strong>IMU</strong> (Inertial Measurement Unit). It's the exact same chip inside your phone that knows when you turn it sideways to watch a video. Inside that chip are two main roommates:
+      </p>
+
+      <div class="card-grid">
+        <div class="info-card">
+          <div class="card-tag">Roommate #1</div>
+          <h3>The Accelerometer</h3>
+          <p>
+            Measures which way gravity is pulling. Great for knowing "hey, we are tilted 15 degrees to the left." Terrible when the robot is shaking or bumping around, because every vibration looks like a tilt.
+          </p>
+        </div>
+        <div class="info-card">
+          <div class="card-tag">Roommate #2</div>
+          <h3>The Gyroscope</h3>
+          <p>
+            Measures how <em>fast</em> you're spinning. Super smooth and fast, doesn't care about vibrations. The catch? Over time it gets confused and drifts—like spinning in a chair and losing track of where the door is.
+          </p>
+        </div>
+      </div>
+
+      <p>
+        Neither sensor is great on its own. The accelerometer is jittery; the gyroscope drifts. So engineers mash their readings together using software (usually something called a Kalman filter, which is just a fancy name for "averaging them smartly"). The result: the robot knows its exact angle thousands of times per second.
+      </p>
+    </section>
+
+    <section id="pid" class="container section-block">
+      <h2>2. The "Broomstik" Problem &amp; PID Control</h2>
+      <p>
+        Knowing you're falling is only half the battle. Now you have to <em>not</em> fall.
+      </p>
+      <p>
+        Try balancing a broomstick upright on the palm of your hand. You don't just hold your hand still—you're constantly moving your hand underneath the stick to catch it. If it leans left, you move left. If it's leaning left <em>fast</em>, you move left <em>fast</em>.
+      </p>
+      <p>
+        Robots do this exact same thing using a recipe called a <strong>PID Controller</strong>. It sounds intimidating, like a tax form, but it's literally just three common-sense thoughts happening in a loop:
+      </p>
+
+      <ul class="pid-list">
+        <li>
+          <span class="badge p-badge">P</span>
+          <div>
+            <strong>Proportional ("How messed up am I right now?")</strong><br />
+            If I'm leaning a little, push back a little. If I'm about to eat dirt, push back hard.
+          </div>
+        </li>
+        <li>
+          <span class="badge i-badge">I</span>
+          <div>
+            <strong>Integral ("Have I been leaning for a while?")</strong><br />
+            Maybe there's a steady breeze pushing me sideways. This remembers past mistakes and adds a little extra oomph to fight constant annoyances.
+          </div>
+        </li>
+        <li>
+          <span class="badge d-badge">D</span>
+          <div>
+            <strong>Derivative ("Whoa, slow down!")</strong><br />
+            If you push back too hard, you'll overshoot and fall the other way. This acts like a brake, calming things down as you get close to upright.
+          </div>
+        </li>
+      </ul>
+
+      <div class="interactive-box">
+        <div class="interactive-header">
+          <div>
+            <h3>Try it: Balance the Stick</h3>
+            <p class="small-muted">Give it a shove, or mess with the sliders to see what happens when a robot has too much P or zero D.</p>
+          </div>
+          <div class="btn-group">
+            <button id="shoveLeftBtn" class="btn btn-secondary">← Shove</button>
+            <button id="shoveRightBtn" class="btn btn-secondary">Shove →</button>
+            <button id="presetDrunkBtn" class="btn btn-secondary">Drunk Robot</button>
+            <button id="resetStickBtn" class="btn btn-primary">Reset</button>
+          </div>
+        </div>
+
+        <canvas id="balanceCanvas" width="760" height="300"></canvas>
+
+        <div class="sliders-grid">
+          <label class="slider-control">
+            <span>P (Reaction): <strong id="pVal">1.8</strong></span>
+            <input type="range" id="pSlider" min="0" max="4" step="0.1" value="1.8" />
+          </label>
+          <label class="slider-control">
+            <span>I (Memory): <strong id="iVal">0.05</strong></span>
+            <input type="range" id="iSlider" min="0" max="0.3" step="0.01" value="0.05" />
+          </label>
+          <label class="slider-control">
+            <span>D (Brakes): <strong id="dSlider">0.9</strong></span>
+            <input type="range" id="dSlider" min="0" max="2.5" step="0.1" value="0.9" />
+          </label>
+        </div>
+        <p id="stickStatus" class="status-note">Status: Chilling upright.</p>
+      </div>
+    </section>
+
+    <section id="drones" class="container section-block">
+      <h2>3. How Drones Actually Steer</h2>
+      <p>
+        Here's a fun fact: a normal quadcopter drone has <strong>no steering wheel, no flaps, and no rudders</strong>. It just has four motors spinning four propellers.
+      </p>
+      <p>
+        To hover in place, all four motors spin at the exact same speed, pushing enough air down to cancel out gravity.
+      </p>
+      <p>
+        Want to fly forward? The drone doesn't just "go forward." It speeds up the <em>back</em> two motors and slows down the <em>front</em> two. That tilts the whole drone forward, so now its propellers are pushing air down <em>and</em> backward—which shoves the drone forward.
+      </p>
+
+      <div class="interactive-box">
+        <div class="interactive-header">
+          <div>
+            <h3>Drone Tilt Simulator</h3>
+            <p class="small-muted">Hit a button to see how motor speeds change just to keep the thing from crashing.</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-secondary drone-mode-btn active" data-mode="hover">Hover</button>
+            <button class="btn btn-secondary drone-mode-btn" data-mode="forward">Fly Right</button>
+            <button class="btn btn-secondary drone-mode-btn" data-mode="wind">Wind Gust!</button>
+          </div>
+        </div>
+        <canvas id="droneCanvas" width="760" height="240"></canvas>
+        <p id="droneCaption" class="status-note">Hovering: Left and right motors are working equally hard.</p>
+      </div>
+
+      <p>
+        And if a gust of wind hits it? The IMU notices the tilt in about a millisecond, the PID math kicks in, and the motors on the side that's dipping instantly spin faster to level it back out. You don't even see it happen—it just looks like it's nailed to the sky.
+      </p>
+    </section>
+
+    <section id="robots" class="container section-block">
+      <h2>4. Two-Legged Robots (The Hard Mode)</h2>
+      <p>
+        Drones are actually the easy ones. At least they have four propellers pushing against air. Two-legged robots—humanoids—are basically walking disasters waiting to happen.
+      </p>
+      <p>
+        Every time a humanoid robot takes a step, it is literally <strong>falling forward on purpose</strong> and catching itself with the other foot. Engineers call this "dynamic walking." Humans call it "walking."
+      </p>
+      <p>
+        To keep from faceplanting when someone kicks them (why do robotics engineers always kick their robots? It's rude, honestly—when the robot uprising happens, those guys are going first), they use a few extra tricks:
+      </p>
+      <ul class="clean-list">
+        <li><strong>Foot pressure sensors:</strong> They feel where their weight is on the soles of their feet, just like you do when you're standing on a moving bus.</li>
+        <li><strong>Throwing their arms out:</strong> If you slip on ice, your arms windmill automatically. Robots do that too—swinging their torso or arms creates opposite torque to buy them a fraction of a second.</li>
+        <li><strong>Taking a quick step:</strong> If a robot gets shoved hard enough that leaning won't save it, its brain says "forget this" and plants a foot in the direction it's falling.</li>
+      </ul>
+    </section>
+
+    <section class="container outro">
+      <div class="outro-box">
+        <h3>The Takeaway</h3>
+        <p>
+          Next time you see a drone hovering smoothly in the wind, or a robot jogging up stairs, remember: it's not effortless. It's a tiny computer panicking 1,000 times a second, doing basic arithmetic, and screaming at its motors to fix it before you notice.
+        </p>
+        <p class="small-muted">Honestly, kind of relatable.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Made for curious humans. No robots were kicked in the making of this page.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
